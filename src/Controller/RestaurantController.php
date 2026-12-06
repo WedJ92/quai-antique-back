@@ -7,6 +7,10 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Attribute\Route;
 use App\Repository\RestaurantRepository;
 use Symfony\Component\HttpFoundation\Response;
+use App\Entity\Restaurant;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\Serializer\SerializerInterface;
 
 #[Route('/api/restaurant', name: 'app_api_restaurant_')]
 final class RestaurantController extends AbstractController
@@ -30,4 +34,16 @@ final class RestaurantController extends AbstractController
 
         return $this->json($restaurants, Response::HTTP_OK, [], ['groups' => 'restaurant:read']);
     }
+
+    #[Route('', name: 'new', methods: ['POST'])]
+public function new(Request $request, SerializerInterface $serializer, EntityManagerInterface $manager): JsonResponse
+{
+    $restaurant = $serializer->deserialize($request->getContent(), Restaurant::class, 'json');
+    $restaurant->setCreatedAt(new \DateTimeImmutable());
+
+    $manager->persist($restaurant);
+    $manager->flush();
+
+    return $this->json($restaurant, Response::HTTP_CREATED, [], ['groups' => 'restaurant:read']);
+}
 }
