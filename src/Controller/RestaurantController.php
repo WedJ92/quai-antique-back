@@ -22,4 +22,12 @@ final class RestaurantController extends AbstractController
 
         return $this->json($restaurant, Response::HTTP_OK, [], ['groups' => 'restaurant:read']);
     }
+
+    #[Route('', name: 'index', methods: ['GET'])]
+    public function index(RestaurantRepository $repository): JsonResponse
+    {
+        $restaurants = $repository->findAll();
+
+        return $this->json($restaurants, Response::HTTP_OK, [], ['groups' => 'restaurant:read']);
+    }
 }
