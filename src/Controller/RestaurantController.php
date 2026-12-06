@@ -49,24 +49,40 @@ final class RestaurantController extends AbstractController
     }
 
     #[Route('/{id}', name: 'edit', methods: ['PUT'])]
-public function edit(int $id, Request $request, RestaurantRepository $repository, SerializerInterface $serializer, EntityManagerInterface $manager): JsonResponse
-{
-    $restaurant = $repository->find($id);
+    public function edit(int $id, Request $request, RestaurantRepository $repository, SerializerInterface $serializer, EntityManagerInterface $manager): JsonResponse
+    {
+        $restaurant = $repository->find($id);
 
-    if (!$restaurant) {
-        return $this->json(['error' => 'Restaurant introuvable'], Response::HTTP_NOT_FOUND);
+        if (!$restaurant) {
+            return $this->json(['error' => 'Restaurant introuvable'], Response::HTTP_NOT_FOUND);
+        }
+
+        $serializer->deserialize(
+            $request->getContent(),
+            Restaurant::class,
+            'json',
+            [AbstractNormalizer::OBJECT_TO_POPULATE => $restaurant]
+        );
+        $restaurant->setUpdatedAt(new \DateTimeImmutable());
+
+        $manager->flush();
+
+        return $this->json($restaurant, Response::HTTP_OK, [], ['groups' => 'restaurant:read']);
     }
 
-    $serializer->deserialize(
-        $request->getContent(),
-        Restaurant::class,
-        'json',
-        [AbstractNormalizer::OBJECT_TO_POPULATE => $restaurant]
-    );
-    $restaurant->setUpdatedAt(new \DateTimeImmutable());
 
-    $manager->flush();
+    #[Route('/{id}', name: 'delete', methods: ['DELETE'])]
+    public function delete(int $id, RestaurantRepository $repository, EntityManagerInterface $manager): JsonResponse
+    {
+        $restaurant = $repository->find($id);
 
-    return $this->json($restaurant, Response::HTTP_OK, [], ['groups' => 'restaurant:read']);
-}
+        if (!$restaurant) {
+            return $this->json(['error' => 'Restaurant introuvable'], Response::HTTP_NOT_FOUND);
+        }
+
+        $manager->remove($restaurant);
+        $manager->flush();
+
+        return $this->json(null, Response::HTTP_NO_CONTENT);
+    }
 }
