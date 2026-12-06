@@ -5,15 +5,21 @@ namespace App\Controller;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Attribute\Route;
+use App\Repository\RestaurantRepository;
+use Symfony\Component\HttpFoundation\Response;
 
+#[Route('/api/restaurant', name: 'app_api_restaurant_')]
 final class RestaurantController extends AbstractController
 {
-    #[Route('/restaurant', name: 'app_restaurant')]
-    public function index(): JsonResponse
+    #[Route('/{id}', name: 'show', methods: ['GET'])]
+    public function show(int $id, RestaurantRepository $repository): JsonResponse
     {
-        return $this->json([
-            'message' => 'Welcome to your new controller!',
-            'path' => 'src/Controller/RestaurantController.php',
-        ]);
+        $restaurant = $repository->find($id);
+
+        if (!$restaurant) {
+            return $this->json(['error' => 'Restaurant introuvable'], Response::HTTP_NOT_FOUND);
+        }
+
+        return $this->json($restaurant, Response::HTTP_OK, [], ['groups' => 'restaurant:read']);
     }
 }

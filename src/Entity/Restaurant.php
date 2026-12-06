@@ -7,46 +7,56 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Attribute\Groups;
 
 #[ORM\Entity(repositoryClass: RestaurantRepository::class)]
 class Restaurant
 {
+    #[Groups(['restaurant:read'])]
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
     private ?int $id = null;
 
+    #[Groups(['restaurant:read'])]
     #[ORM\Column(length: 32)]
     private ?string $name = null;
 
+    #[Groups(['restaurant:read'])]
     #[ORM\Column(type: Types::TEXT)]
     private ?string $description = null;
 
+    #[Groups(['restaurant:read'])]
     #[ORM\Column]
     private array $amOpeningTime = [];
 
+    #[Groups(['restaurant:read'])]
     #[ORM\Column]
     private array $pmOpeningTime = [];
 
+    #[Groups(['restaurant:read'])]
     #[ORM\Column(type: Types::SMALLINT)]
     private ?int $maxGuest = null;
 
+    #[Groups(['restaurant:read'])]
     #[ORM\Column]
     private ?\DateTimeImmutable $createdAt = null;
 
-   #[ORM\Column(nullable: true)]
+    #[Groups(['restaurant:read'])]
+    #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $updatedAt = null;
 
-   /**
-    * @var Collection<int, Picture>
-    */
-   #[ORM\OneToMany(targetEntity: Picture::class, mappedBy: 'restaurant', orphanRemoval: true)]
-   private Collection $pictures;
+    /**
+     * @var Collection<int, Picture>
+     */
+    #[Groups(['restaurant:read'])]
+    #[ORM\OneToMany(targetEntity: Picture::class, mappedBy: 'restaurant', orphanRemoval: true)]
+    private Collection $pictures;
 
-   public function __construct()
-   {
-       $this->pictures = new ArrayCollection();
-   }
+    public function __construct()
+    {
+        $this->pictures = new ArrayCollection();
+    }
 
     public function getId(): ?int
     {

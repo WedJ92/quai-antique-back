@@ -4,10 +4,12 @@ namespace App\Entity;
 
 use App\Repository\PictureRepository;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Attribute\Groups;
 
 #[ORM\Entity(repositoryClass: PictureRepository::class)]
 class Picture
 {
+    #[Groups(['restaurant:read'])]
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
@@ -17,9 +19,11 @@ class Picture
     #[ORM\JoinColumn(nullable: false)]
     private ?Restaurant $restaurant = null;
 
+    #[Groups(['restaurant:read'])]
     #[ORM\Column(length: 128)]
     private ?string $title = null;
 
+    #[Groups(['restaurant:read'])]
     #[ORM\Column(length: 128)]
     private ?string $slug = null;
 
