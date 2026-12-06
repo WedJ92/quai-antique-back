@@ -1,0 +1,17 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nos restaurants{% endblock %}
+
+{% block body %}
+    <h1>Nos restaurants</h1>
+
+    {% for restaurant in restaurants %}
+        <article>
+            <h2>{{ restaurant.name }}</h2>
+            <p>{{ restaurant.description }}</p>
+            <p>{{ restaurant.maxGuest }} couverts · {{ restaurant.pictures|length }} photo(s)</p>
+        </article>
+    {% else %}
+        <p>Aucun restaurant pour le moment.</p>
+    {% endfor %}
+{% endblock %}
