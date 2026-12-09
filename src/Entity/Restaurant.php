@@ -8,6 +8,7 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Attribute\Groups;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: RestaurantRepository::class)]
 class Restaurant
@@ -52,6 +53,14 @@ class Restaurant
     #[Groups(['restaurant:read'])]
     #[ORM\OneToMany(targetEntity: Picture::class, mappedBy: 'restaurant', orphanRemoval: true)]
     private Collection $pictures;
+
+    // sur $name
+#[Assert\NotBlank(message: 'Le nom est obligatoire.')]
+#[Assert\Length(max: 32, maxMessage: 'Le nom fait {{ limit }} caractères maximum.')]
+
+// sur $maxGuest
+#[Assert\NotNull(message: 'Le nombre maximum de couverts est obligatoire.')]
+#[Assert\Positive(message: 'Le nombre de couverts doit être positif.')]
 
     public function __construct()
     {

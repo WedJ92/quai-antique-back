@@ -12,6 +12,8 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Serializer\SerializerInterface;
 use Symfony\Component\Serializer\Normalizer\AbstractNormalizer;
+use Symfony\Component\Validator\Validator\ValidatorInterface;
+
 
 #[Route('/api/restaurant', name: 'app_api_restaurant_')]
 final class RestaurantController extends AbstractController
@@ -37,10 +39,18 @@ final class RestaurantController extends AbstractController
     }
 
     #[Route('', name: 'new', methods: ['POST'])]
-    public function new(Request $request, SerializerInterface $serializer, EntityManagerInterface $manager): JsonResponse
+    public function new(Request $request, SerializerInterface $serializer, EntityManagerInterface $manager, ValidatorInterface $validator): JsonResponse
     {
         $restaurant = $serializer->deserialize($request->getContent(), Restaurant::class, 'json');
         $restaurant->setCreatedAt(new \DateTimeImmutable());
+        $errors = $validator->validate($restaurant);
+        if (count($errors) > 0) {
+            $messages = [];
+            foreach ($errors as $error) {
+                $messages[$error->getPropertyPath()] = $error->getMessage();
+            }
+            return $this->json(['errors' => $messages], Response::HTTP_BAD_REQUEST);
+        }
 
         $manager->persist($restaurant);
         $manager->flush();
@@ -49,7 +59,7 @@ final class RestaurantController extends AbstractController
     }
 
     #[Route('/{id}', name: 'edit', methods: ['PUT'])]
-    public function edit(int $id, Request $request, RestaurantRepository $repository, SerializerInterface $serializer, EntityManagerInterface $manager): JsonResponse
+    public function edit(int $id, Request $request, RestaurantRepository $repository, SerializerInterface $serializer, EntityManagerInterface $manager, ValidatorInterface $validator): JsonResponse
     {
         $restaurant = $repository->find($id);
 
@@ -63,6 +73,15 @@ final class RestaurantController extends AbstractController
             'json',
             [AbstractNormalizer::OBJECT_TO_POPULATE => $restaurant]
         );
+
+         $errors = $validator->validate($restaurant);
+        if (count($errors) > 0) {
+            $messages = [];
+            foreach ($errors as $error) {
+                $messages[$error->getPropertyPath()] = $error->getMessage();
+            }
+            return $this->json(['errors' => $messages], Response::HTTP_BAD_REQUEST);
+        }
         $restaurant->setUpdatedAt(new \DateTimeImmutable());
 
         $manager->flush();
